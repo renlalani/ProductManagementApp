@@ -1,0 +1,155 @@
+@{
+    ViewData["Title"] = "Edit Product";
+}
+
+<div class="form-container">
+    <h1>Edit Product</h1>
+
+    <div id="loading" class="loading">Loading product...</div>
+    <div id="error" class="error" style="display: none;"></div>
+    <div id="validationErrors" class="validation-errors" style="display: none;"></div>
+
+    <form id="editForm" style="display: none;">
+        <input type="hidden" id="id" name="id" value="@ViewBag.ProductId" />
+
+        <div class="form-group">
+            <label for="name">Product Name:</label>
+            <input type="text" id="name" name="name" class="form-control" required minlength="2" maxlength="100" />
+            <span class="field-error" id="nameError"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="price">Price:</label>
+            <input type="number" id="price" name="price" class="form-control" required step="0.01" min="0.01" max="999999.99" />
+            <span class="field-error" id="priceError"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Update</button>
+            <a href="/Products" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        const API_URL = '/api/products';
+        const productId = @ViewBag.ProductId;
+        const form = document.getElementById('editForm');
+
+        async function loadProduct() {
+            try {
+                const response = await fetch(`${API_URL}/${productId}`);
+                
+                if (!response.ok) {
+                    throw new Error('Product not found');
+                }
+
+                const product = await response.json();
+                populateForm(product);
+            } catch (error) {
+                showError('Error loading product: ' + error.message);
+            }
+        }
+
+        function populateForm(product) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('name').value = product.name;
+            document.getElementById('price').value = product.price;
+            form.style.display = 'block';
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!validateForm()) {
+                return;
+            }
+
+            const product = {
+                id: parseInt(productId),
+                name: document.getElementById('name').value.trim(),
+                price: parseFloat(document.getElementById('price').value)
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/${productId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(product)
+                });
+
+                if (response.ok || response.status === 204) {
+                    window.location.href = '/Products';
+                } else {
+                    const errorData = await response.json();
+                    displayValidationErrors(errorData);
+                }
+            } catch (error) {
+                showError('Error updating product: ' + error.message);
+            }
+        });
+
+        function validateForm() {
+            clearErrors();
+            let isValid = true;
+
+            const name = document.getElementById('name').value.trim();
+            const price = document.getElementById('price').value;
+
+            if (name.length < 2 || name.length > 100) {
+                showFieldError('nameError', 'Name must be between 2 and 100 characters');
+                isValid = false;
+            }
+
+            if (!price || parseFloat(price) < 0.01 || parseFloat(price) > 999999.99) {
+                showFieldError('priceError', 'Price must be between 0.01 and 999999.99');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function clearErrors() {
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('validationErrors').style.display = 'none';
+            document.querySelectorAll('.field-error').forEach(el => el.textContent = '');
+        }
+
+        function showFieldError(elementId, message) {
+            document.getElementById(elementId).textContent = message;
+        }
+
+        function showError(message) {
+            const loadingDiv = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+            
+            loadingDiv.style.display = 'none';
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function displayValidationErrors(errorData) {
+            if (errorData.errors) {
+                const errorsDiv = document.getElementById('validationErrors');
+                let errorHtml = '<ul>';
+                
+                for (const field in errorData.errors) {
+                    errorData.errors[field].forEach(error => {
+                        errorHtml += `<li>${error}</li>`;
+                    });
+                }
+                
+                errorHtml += '</ul>';
+                errorsDiv.innerHTML = errorHtml;
+                errorsDiv.style.display = 'block';
+            } else {
+                showError('An error occurred while updating the product');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadProduct);
+    </script>
+}

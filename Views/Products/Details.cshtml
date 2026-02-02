@@ -1,0 +1,70 @@
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="details-container">
+    <h1>Product Details</h1>
+
+    <div id="loading" class="loading">Loading product details...</div>
+    <div id="error" class="error" style="display: none;"></div>
+
+    <div id="productDetails" class="product-details" style="display: none;">
+        <dl>
+            <dt>ID:</dt>
+            <dd id="productId"></dd>
+
+            <dt>Name:</dt>
+            <dd id="productName"></dd>
+
+            <dt>Price:</dt>
+            <dd id="productPrice"></dd>
+        </dl>
+
+        <div class="details-actions">
+            <a id="editLink" href="#" class="btn btn-primary">Edit</a>
+            <a href="/Products" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const API_URL = '/api/products';
+        const productId = @ViewBag.ProductId;
+
+        async function loadProduct() {
+            try {
+                const response = await fetch(`${API_URL}/${productId}`);
+                
+                if (!response.ok) {
+                    throw new Error('Product not found');
+                }
+
+                const product = await response.json();
+                displayProduct(product);
+            } catch (error) {
+                showError('Error loading product: ' + error.message);
+            }
+        }
+
+        function displayProduct(product) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('productId').textContent = product.id;
+            document.getElementById('productName').textContent = product.name;
+            document.getElementById('productPrice').textContent ='₹' + product.price.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+            document.getElementById('editLink').href = `/Products/Edit/${product.id}`;
+            document.getElementById('productDetails').style.display = 'block';
+        }
+
+        function showError(message) {
+            const loadingDiv = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+            
+            loadingDiv.style.display = 'none';
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        document.addEventListener('DOMContentLoaded', loadProduct);
+    </script>
+}

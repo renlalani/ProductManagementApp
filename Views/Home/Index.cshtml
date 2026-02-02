@@ -1,0 +1,110 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="home-container fade-in">
+
+    <h1 class="title">🚀 Product Management System</h1>
+    <p class="subtitle">
+        Manage your products efficiently with a modern CRUD interface.
+    </p>
+
+    <div class="home-actions">
+        <a href="/Products" class="btn btn-primary pulse">View Products</a>
+        <a href="/Products/Create" class="btn btn-success pulse">Create Product</a>
+    </div>
+
+    <div class="features slide-up">
+        <h2>✨ Features</h2>
+        <ul>
+            <li>Clean product table interface</li>
+            <li>Fast product creation with validation</li>
+            <li>Edit & update instantly</li>
+            <li>Safe delete confirmation</li>
+            <li>RESTful Web API architecture</li>
+            <li>Client + server validation</li>
+        </ul>
+    </div>
+
+</div>
+
+@section Scripts {
+<style>
+
+/* Home UI */
+.home-container {
+    max-width: 700px;
+    margin: auto;
+    text-align: center;
+    padding: 2.5rem;
+    background: rgba(255,255,255,0.9);
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+}
+
+.title {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.subtitle {
+    color: #555;
+    margin-bottom: 1.5rem;
+}
+
+/* buttons */
+.home-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.home-actions .btn {
+    padding: 0.6rem 1.4rem;
+    font-size: 0.95rem;
+}
+
+/* features */
+.features ul {
+    list-style: none;
+    margin-top: 1rem;
+}
+
+.features li {
+    padding: 0.4rem 0;
+    color: #444;
+}
+
+/* Animations */
+.fade-in {
+    animation: fadeIn 0.7s ease-in-out;
+}
+
+.slide-up {
+    animation: slideUp 0.8s ease-in-out;
+}
+
+.pulse:hover {
+    transform: scale(1.05);
+}
+
+@@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* for Mobile */
+@@media (max-width: 768px) {
+    .home-actions {
+        flex-direction: column;
+    }
+}
+
+</style>
+}
